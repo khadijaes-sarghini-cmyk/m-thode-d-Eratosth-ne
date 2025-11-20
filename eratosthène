@@ -1,0 +1,83 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#include <stdbool.h>
+
+/**
+ * @brief Implémente le Crible d'Ératosthène pour trouver les nombres premiers jusqu'à n.
+ *
+ * @param n La limite supérieure (les nombres premiers sont trouvés jusqu'à n inclus).
+ */
+void crible_eratosthene(int n) {
+    if (n < 2) {
+        printf("Aucun nombre premier trouvé jusqu'à %d.\n", n);
+        return;
+    }
+
+    // 1. Initialisation du crible (tableau de booléens)
+    // Nous avons besoin d'un tableau de taille n + 1 pour indexer de 0 à n.
+    // L'allocation dynamique est utilisée car 'n' n'est pas connu à la compilation.
+    bool *est_premier = (bool *)malloc((n + 1) * sizeof(bool));
+    if (est_premier == NULL) {
+        // Gestion d'erreur si l'allocation échoue
+        fprintf(stderr, "Erreur: échec de l'allocation mémoire.\n");
+        return;
+    }
+
+    // Initialise tous les éléments à 'true' (potentiellement premiers).
+    for (int i = 0; i <= n; i++) {
+        est_premier[i] = true;
+    }
+
+    // 0 et 1 ne sont pas premiers.
+    est_premier[0] = false;
+    est_premier[1] = false;
+
+    // 2. Criblage
+    // On parcourt de 2 jusqu'à la racine carrée de n.
+    // Au-delà, tous les multiples composés auront déjà été marqués par leurs facteurs premiers plus petits.
+    int limite = (int)sqrt(n); 
+    for (int p = 2; p <= limite; p++) {
+        // Si est_premier[p] est toujours true, alors p est un nombre premier.
+        if (est_premier[p]) {
+            // Marque tous les multiples de p (en commençant par p*p, car les multiples
+            // plus petits (p*2, p*3, ...) ont déjà été marqués par 2, 3, etc.).
+            for (int i = p * p; i <= n; i += p) {
+                est_premier[i] = false;
+            }
+        }
+    }
+
+    // 3. Affichage des nombres premiers
+    printf("Les nombres premiers jusqu'à %d sont :\n", n);
+    for (int p = 2; p <= n; p++) {
+        if (est_premier[p]) {
+            printf("%d ", p);
+        }
+    }
+    printf("\n");
+
+    // Libération de la mémoire allouée
+    free(est_premier);
+}
+
+// Fonction principale pour tester l'implémentation
+int main() {
+    int N = 0;
+
+    printf("Entrez la limite supérieure (N) : ");
+    // Vérification simple de la lecture de l'entrée
+    if (scanf("%d", &N) != 1) {
+        fprintf(stderr, "Erreur: Entrée invalide.\n");
+        return 1;
+    }
+
+    if (N < 0) {
+        printf("Veuillez entrer un nombre positif.\n");
+        return 1;
+    }
+
+    crible_eratosthene(N);
+
+    return 0;
+}
